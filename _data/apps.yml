@@ -15,7 +15,7 @@ cartpole-optimal-control:
   image: /assets/images/app/cartpole-optimal-control.png
 terra:
   name: Terra
-  link: https://terra-country-recommender.streamlit.app
+  link: https://bengravell.github.io/terra/
   description: "Answer <em>\"which country is right for me?\"</em> using data-driven recommendations tailored to your preferences."
   image: /assets/images/app/terra.png
 structura:
