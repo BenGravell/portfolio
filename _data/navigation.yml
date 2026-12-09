@@ -28,12 +28,12 @@
       link: /explainers
     - name: Teaching
       link: /teaching
+    - name: News
+      link: /news
     - name: Blogs
       link: /blogs
     - name: Assets
       link: /assets
-    - name: News
-      link: /news
     - name: Bookmarks
       link: /bookmarks
 
