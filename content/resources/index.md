@@ -16,6 +16,10 @@ show_sidebar: false
       <p class="resources-bento-title">Teaching</p>
       <p class="resources-bento-desc">Course materials, lecture notes, and educational resources from robotics and controls courses.</p>
     </a>
+    <a class="resources-bento-card" href="{{ '/news' | relative_url }}">
+      <p class="resources-bento-title">News</p>
+      <p class="resources-bento-desc">An archive of research, milestones, and projects during my academic years from 2013 to 2022.</p>
+    </a>
     <a class="resources-bento-card" href="{{ '/blogs' | relative_url }}">
       <p class="resources-bento-title">Blogs</p>
       <p class="resources-bento-desc">Research blogs and writing worth following across machine learning, optimization, and control.</p>

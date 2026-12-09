@@ -32,6 +32,8 @@
       link: /blogs
     - name: Assets
       link: /assets
+    - name: News
+      link: /news
     - name: Bookmarks
       link: /bookmarks
 
