@@ -460,14 +460,13 @@
           beginInteraction();
           isDragging = true;
           setHoveredPin(null);
-          dragStart = { x: event.x, y: event.y, lon: centerLon, panY: panY };
+          dragStart = { x: event.x, y: event.y };
           svgEl.classList.add('is-dragging');
         })
         .on('drag', function (event) {
-          var horizontalRate = 0.32 / zoomLevel;
-          centerLon = wrapLongitude(dragStart.lon - (event.x - dragStart.x) * horizontalRate);
-          panY = clamp(dragStart.panY + (event.y - dragStart.y), -panLimit(), panLimit());
-          scheduleRender(Math.abs(event.x - dragStart.x) > 0.01, true);
+          var point = { x: event.x, y: event.y };
+          zoomAtPoint(zoomLevel, dragStart, point);
+          dragStart = point;
         })
         .on('end', function () {
           isDragging = false;
@@ -520,9 +519,7 @@
             mode: 'pan',
             point: point,
             startPoint: point,
-            allowTap: true,
-            lon: centerLon,
-            panY: panY
+            allowTap: true
           };
         }
       }
@@ -541,10 +538,8 @@
         }
         if (event.touches.length === 1 && touchGesture.mode === 'pan') {
           var point = touchPoint(event.touches[0]);
-          var deltaX = point.x - touchGesture.point.x;
-          centerLon = wrapLongitude(touchGesture.lon - deltaX * (0.32 / zoomLevel));
-          panY = clamp(touchGesture.panY + point.y - touchGesture.point.y, -panLimit(), panLimit());
-          scheduleRender(Math.abs(deltaX) > 0.01, true);
+          zoomAtPoint(zoomLevel, touchGesture.point, point);
+          touchGesture.point = point;
         }
       }, { passive: false });
       svg.on('touchend.travel-touch touchcancel.travel-touch', function (event) {
@@ -554,9 +549,7 @@
             mode: 'pan',
             point: point,
             startPoint: point,
-            allowTap: false,
-            lon: centerLon,
-            panY: panY
+            allowTap: false
           };
         } else {
           if (touchGesture && touchGesture.mode === 'pan' && touchGesture.allowTap && event.changedTouches && event.changedTouches.length) {
