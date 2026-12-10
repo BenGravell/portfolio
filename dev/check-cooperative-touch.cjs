@@ -15,7 +15,8 @@ function element() {
 const components = Object.fromEntries(['#journey-globe', '.travel-map', '.journey-timeline-shell', '.travel-list'].map(key => [key, element()]));
 const hint = element();
 vm.runInNewContext(source.match(/<script>([\s\S]*)<\/script>/)[1], {
-  document: { createElement: () => hint, body: { appendChild() {} }, querySelector: key => components[key] },
+  document: { createElement: () => hint, documentElement: { appendChild() {} }, querySelector: key => components[key] },
+  window: { scrollX: 10, scrollY: 300 },
   setTimeout() {}, clearTimeout() {}
 });
 function event(ys) {
@@ -27,6 +28,8 @@ for (const [selector, text] of [['#journey-globe', 'move the globe'], ['.travel-
   el.events.touchmove(move);
   assert.equal(move.prevented, false, 'Single-finger swipe can scroll the page');
   assert.equal(hint.textContent, 'Use two fingers to ' + text);
+  assert.equal(hint.style.left, '110px');
+  assert.equal(hint.style.top, '350px', 'Hint is anchored at the component position in the page');
   if (selector.includes('timeline') || selector.includes('list')) {
     const twoStart = event([80, 100]), twoMove = event([60, 80]);
     el.events.touchstart(twoStart);

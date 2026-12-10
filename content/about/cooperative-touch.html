@@ -1,5 +1,5 @@
 <style>
-  .touch-hint { position: fixed; z-index: 100; transform: translate(-50%, -50%);
+  .touch-hint { position: absolute; z-index: 100; transform: translate(-50%, -50%);
     padding: 0.6rem 0.9rem; border-radius: 8px; background: rgba(0, 0, 0, 0.8);
     color: white; font-size: 0.9rem; text-align: center; pointer-events: none; }
   @media (pointer: coarse) {
@@ -12,7 +12,7 @@
     hint.className = 'touch-hint';
     hint.hidden = true;
     hint.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(hint);
+    document.documentElement.appendChild(hint);
 
     [
       ['#journey-globe', 'move the globe', false],
@@ -40,8 +40,8 @@
         if (event.touches.length === 1 && !shown && event.touches[0].clientY !== startY) {
           var rect = el.getBoundingClientRect();
           hint.textContent = 'Use two fingers to ' + item[1];
-          hint.style.left = (rect.left + rect.width / 2) + 'px';
-          hint.style.top = (rect.top + rect.height / 2) + 'px';
+          hint.style.left = (window.scrollX + rect.left + rect.width / 2) + 'px';
+          hint.style.top = (window.scrollY + rect.top + rect.height / 2) + 'px';
           hint.hidden = false;
           shown = true;
           clearTimeout(timer);
