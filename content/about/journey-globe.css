@@ -13,7 +13,7 @@
   background: radial-gradient(circle at 50% 48%, var(--globe-halo, rgba(42, 179, 231, 0.13)) 0,
     rgba(42, 179, 231, 0.045) 43%, transparent 70%); }
 #journey-globe:active { cursor: grabbing; }
-#journey-globe canvas { display: block; outline: none;
+#journey-globe canvas { display: block; outline: none; touch-action: pan-y !important;
   filter: drop-shadow(0 12px 18px var(--globe-shadow, rgba(2, 79, 130, 0.14))); }
 /* Playback rail below both panels. */
 .journey-playback { min-width: 0; box-sizing: border-box; margin: 0; padding: 0.6rem;

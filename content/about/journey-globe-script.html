@@ -137,20 +137,19 @@
     controls.minDistance = 120;       // how close you can zoom in
     controls.maxDistance = 600;       // how far you can zoom out
 
-    // Pinch-to-zoom, done by hand. OrbitControls' own two-finger handling (even
-    // with pan disabled) kept letting the globe drift vertically on mobile, because
-    // it ties the dolly to the gesture's moving midpoint. So we take two-finger
-    // gestures over completely and translate them into a pure change of camera
-    // distance to the globe centre — the view zooms about the screen centre and
-    // never slides. (One finger still rotates via OrbitControls as usual.)
-    if (controls.touches) controls.touches.TWO = 1;   // THREE.TOUCH.PAN → a no-op (pan is off)
+    // Handle touch separately so one finger can scroll the page.
+    el.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'touch' && e.target.tagName === 'CANVAS') e.stopPropagation();
+    }, true);
     (function () {
       var camera = world.camera();
-      var startGap = 0, startDist = 0, active = false;
+      var startGap = 0, startDist = 0, active = false, lastCenter;
       function gap(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+      function center(t) { return { x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 }; }
       el.addEventListener('touchstart', function (e) {
         if (e.touches.length === 2) {
           active = true; startGap = gap(e.touches); startDist = camera.position.length();
+          lastCenter = center(e.touches);
           e.preventDefault();
         }
       }, { passive: false });
@@ -163,6 +162,11 @@
         var cur = camera.position.length() || 1;
         camera.position.multiplyScalar(target / cur);
         controls.update();
+        var next = center(e.touches), view = world.pointOfView();
+        view.lng -= (next.x - lastCenter.x) * 0.3;
+        view.lat = Math.max(-89, Math.min(89, view.lat + (next.y - lastCenter.y) * 0.3));
+        world.pointOfView(view, 0);
+        lastCenter = next;
       }, { passive: false });
       function end(e) { if (e.touches.length < 2) active = false; }
       el.addEventListener('touchend', end);

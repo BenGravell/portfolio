@@ -503,62 +503,27 @@
         return { x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 };
       }
       function beginTouchGesture(event) {
+        if (event.touches.length < 2) return;
         svg.interrupt('reproject');
         beginInteraction();
-        if (event.touches.length > 1) {
-          event.preventDefault();
-          touchGesture = {
-            mode: 'pinch',
-            distance: Math.max(touchDistance(event.touches), 1),
-            point: touchCenter(event.touches)
-          };
-        } else if (event.touches.length === 1) {
-          event.preventDefault();
-          var point = touchPoint(event.touches[0]);
-          touchGesture = {
-            mode: 'pan',
-            point: point,
-            startPoint: point,
-            allowTap: true
-          };
-        }
+        event.preventDefault();
+        touchGesture = {
+          distance: Math.max(touchDistance(event.touches), 1),
+          point: touchCenter(event.touches)
+        };
       }
       svg.on('touchstart.travel-touch', beginTouchGesture, { passive: false });
       svg.on('touchmove.travel-touch', function (event) {
-        if (!touchGesture) return;
+        if (!touchGesture || event.touches.length < 2) return;
         event.preventDefault();
-        if (event.touches.length > 1) {
-          if (touchGesture.mode !== 'pinch') beginTouchGesture(event);
-          var distance = Math.max(touchDistance(event.touches), 1);
-          var point = touchCenter(event.touches);
-          zoomAtPoint(zoomLevel * distance / touchGesture.distance, touchGesture.point, point);
-          touchGesture.distance = distance;
-          touchGesture.point = point;
-          return;
-        }
-        if (event.touches.length === 1 && touchGesture.mode === 'pan') {
-          var point = touchPoint(event.touches[0]);
-          zoomAtPoint(zoomLevel, touchGesture.point, point);
-          touchGesture.point = point;
-        }
+        var distance = Math.max(touchDistance(event.touches), 1);
+        var point = touchCenter(event.touches);
+        zoomAtPoint(zoomLevel * distance / touchGesture.distance, touchGesture.point, point);
+        touchGesture.distance = distance;
+        touchGesture.point = point;
       }, { passive: false });
       svg.on('touchend.travel-touch touchcancel.travel-touch', function (event) {
-        if (event.touches && event.touches.length === 1) {
-          var point = touchPoint(event.touches[0]);
-          touchGesture = {
-            mode: 'pan',
-            point: point,
-            startPoint: point,
-            allowTap: false
-          };
-        } else {
-          if (touchGesture && touchGesture.mode === 'pan' && touchGesture.allowTap && event.changedTouches && event.changedTouches.length) {
-            var endPoint = touchPoint(event.changedTouches[0]);
-            if (Math.hypot(endPoint.x - touchGesture.startPoint.x, endPoint.y - touchGesture.startPoint.y) <= 8) {
-              var tappedPin = pinAtPoint(endPoint);
-              if (tappedPin) selectEntry(tappedPin.entry.id, { focusRow: true, focusMap: true });
-            }
-          }
+        if (touchGesture && event.touches.length < 2) {
           touchGesture = null;
           finishInteraction();
         }

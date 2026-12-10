@@ -1,0 +1,60 @@
+<style>
+  .touch-hint { position: fixed; z-index: 100; transform: translate(-50%, -50%);
+    padding: 0.6rem 0.9rem; border-radius: 8px; background: rgba(0, 0, 0, 0.8);
+    color: white; font-size: 0.9rem; text-align: center; pointer-events: none; }
+  @media (pointer: coarse) {
+    .journey-timeline-shell, .travel-list { overflow-y: hidden; overscroll-behavior: auto; touch-action: pan-y; }
+  }
+</style>
+<script>
+  (function () {
+    var hint = document.createElement('div'), timer;
+    hint.className = 'touch-hint';
+    hint.hidden = true;
+    hint.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(hint);
+
+    [
+      ['#journey-globe', 'move the globe', false],
+      ['.travel-map', 'move the map', false],
+      ['.journey-timeline-shell', 'scroll the timeline', true],
+      ['.travel-list', 'scroll the table', true]
+    ].forEach(function (item) {
+      var el = document.querySelector(item[0]);
+      if (!el) return;
+      var lastY, startY, shown;
+      function midpoint(touches) { return (touches[0].clientY + touches[1].clientY) / 2; }
+      el.addEventListener('touchstart', function (event) {
+        if (event.touches.length === 1) {
+          startY = event.touches[0].clientY;
+          shown = false;
+        } else if (event.touches.length === 2) {
+          hint.hidden = true;
+          if (item[2]) {
+            lastY = midpoint(event.touches);
+            event.preventDefault();
+          }
+        }
+      }, { passive: false });
+      el.addEventListener('touchmove', function (event) {
+        if (event.touches.length === 1 && !shown && event.touches[0].clientY !== startY) {
+          var rect = el.getBoundingClientRect();
+          hint.textContent = 'Use two fingers to ' + item[1];
+          hint.style.left = (rect.left + rect.width / 2) + 'px';
+          hint.style.top = (rect.top + rect.height / 2) + 'px';
+          hint.hidden = false;
+          shown = true;
+          clearTimeout(timer);
+          timer = setTimeout(function () { hint.hidden = true; }, 1400);
+        } else if (item[2] && event.touches.length === 2 && lastY != null) {
+          event.preventDefault();
+          var y = midpoint(event.touches);
+          el.scrollTo({ top: el.scrollTop + lastY - y, behavior: 'instant' });
+          lastY = y;
+        }
+      }, { passive: false });
+      el.addEventListener('touchend', function (event) { if (event.touches.length < 2) lastY = null; });
+      el.addEventListener('touchcancel', function () { lastY = null; });
+    });
+  })();
+</script>

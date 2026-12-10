@@ -28,7 +28,7 @@ html[data-theme="dark"] .travelogue { --travel-selection: #fbbf24; --travel-tool
 .travel-map-canvas, .travel-map-pins-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .travel-map-pins-canvas { z-index: 1; }
 .travel-map { position: relative; z-index: 2; display: block; width: 100%; height: 100%;
-  touch-action: none; cursor: grab; }
+  touch-action: pan-y !important; cursor: grab; }
 .travel-map:active, .travel-map.is-dragging { cursor: grabbing; }
 .travel-map.has-pin-hover { cursor: pointer; }
 .travel-map-tooltip { position: absolute; z-index: 3; max-width: 15rem; padding: 0.35rem 0.5rem;
